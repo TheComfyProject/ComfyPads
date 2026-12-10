@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComfyMusic v1.0</title>
+  <meta name="description" content="ComfyMusic is a single-file 16-pad drum workstation with a step sequencer, sample loading, microphone recording and WAV export. Works offline.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232a2c31'/%3E%3Crect x='10' y='10' width='19' height='19' rx='4' fill='%23f59e0b'/%3E%3Crect x='35' y='10' width='19' height='19' rx='4' fill='%2342464e'/%3E%3Crect x='10' y='35' width='19' height='19' rx='4' fill='%2342464e'/%3E%3Crect x='35' y='35' width='19' height='19' rx='4' fill='%23788a6d'/%3E%3C/svg%3E">
+  <style>
+    /* Self-contained utility CSS (only the classes this file uses) */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}h1,h2{margin:0;font-size:inherit;font-weight:inherit}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0 solid}
+button:disabled{opacity:.55;cursor:wait}svg{display:block}
+@keyframes cm-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.block{display:block}
+.col-span-2{grid-column:span 2/span 2}
+.fixed{position:fixed}
+.flex{display:flex}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.min-w-0{min-width:0}
+.grid{display:grid}
+.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hidden{display:none}
+.inset-0{top:0;right:0;bottom:0;left:0}
+.items-center{align-items:center}
+.items-start{align-items:flex-start}
+.justify-around{justify-content:space-around}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.justify-end{justify-content:flex-end}
+.relative{position:relative}
+.gap-1{gap:0.25rem}
+.gap-1\.5{gap:0.375rem}
+.gap-2{gap:0.5rem}
+.gap-2\.5{gap:0.625rem}
+.gap-3{gap:0.75rem}
+.gap-4{gap:1rem}
+.gap-x-2{column-gap:0.5rem}
+.gap-y-0\.5{row-gap:0.125rem}
+.mb-0\.5{margin-bottom:0.125rem}
+.mb-1{margin-bottom:0.25rem}
+.mb-1\.5{margin-bottom:0.375rem}
+.mb-2{margin-bottom:0.5rem}
+.mb-2\.5{margin-bottom:0.625rem}
+.mt-0\.5{margin-top:0.125rem}
+.mt-2\.5{margin-top:0.625rem}
+.p-0\.5{padding:0.125rem}
+.p-1{padding:0.25rem}
+.p-2{padding:0.5rem}
+.p-2\.5{padding:0.625rem}
+.p-3{padding:0.75rem}
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.pb-1{padding-bottom:0.25rem}
+.pb-2{padding-bottom:0.5rem}
+.pt-0\.5{padding-top:0.125rem}
+.pt-1\.5{padding-top:0.375rem}
+.pt-2{padding-top:0.5rem}
+.px-1{padding-left:0.25rem;padding-right:0.25rem}
+.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.h-1{height:0.25rem}
+.h-1\.5{height:0.375rem}
+.h-14{height:3.5rem}
+.h-16{height:4rem}
+.h-2{height:0.5rem}
+.h-3\.5{height:0.875rem}
+.h-8{height:2rem}
+.max-h-\[90vh\]{max-height:90vh}
+.min-w-\[700px\]{min-width:700px}
+.w-0{width:0}
+.w-1\.5{width:0.375rem}
+.w-14{width:3.5rem}
+.w-2{width:0.5rem}
+.w-3\.5{width:0.875rem}
+.animate-pulse{animation:cm-pulse 1.2s ease-in-out infinite}
+.backdrop-blur-sm{backdrop-filter:blur(4px)}
+.cursor-pointer{cursor:pointer}
+.duration-100{transition-duration:.1s}
+.font-bold{font-weight:700}
+.font-extrabold{font-weight:800}
+.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.font-semibold{font-weight:600}
+.h-full{height:100%}
+.leading-none{line-height:1}
+.max-w-5xl{max-width:64rem}
+.max-w-6xl{max-width:72rem}
+.max-w-md{max-width:28rem}
+.min-h-screen{min-height:100vh}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.overflow-x-hidden{overflow-x:hidden}
+.overflow-y-auto{overflow-y:auto}
+.pointer-events-none{pointer-events:none}
+.ring-2{box-shadow:0 0 0 2px var(--cm-ring,#fff)}
+.ring-white{--cm-ring:#fff}
+.rounded{border-radius:.25rem}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:.5rem}
+.rounded-md{border-radius:.375rem}
+.rounded-sm{border-radius:.125rem}
+.rounded-xl{border-radius:.75rem}
+.scale-105{transform:scale(1.05)}
+.select-none{user-select:none}
+.shadow{box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,.55)}
+.shadow-inner{box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+.shadow-sm{box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.text-\[10px\]{font-size:10px;line-height:1.2}
+.text-\[11px\]{font-size:11px;line-height:1.2}
+.text-\[9px\]{font-size:9px;line-height:1.2}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-xs{font-size:.75rem;line-height:1rem}
+.tracking-wider{letter-spacing:.05em}
+.transition{transition:all .15s ease}
+.transition-all{transition:all .15s ease}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.underline{text-decoration:underline}
+.w-full{width:100%}
+.z-10{z-index:10}
+.z-50{z-index:50}
+.border{border-width:1px;border-style:solid}
+.border-2{border-width:2px;border-style:solid}
+.border-b{border-bottom-width:1px;border-bottom-style:solid}
+.border-b-2{border-bottom-width:2px;border-bottom-style:solid}
+.border-t{border-top-width:1px;border-top-style:solid}
+.bg-\[\#16171a\]{background-color:#16171a}
+.bg-\[\#18191c\]{background-color:#18191c}
+.bg-\[\#191a1d\]{background-color:#191a1d}
+.bg-\[\#1b1c20\]{background-color:#1b1c20}
+.bg-\[\#202226\]{background-color:#202226}
+.bg-\[\#212327\]{background-color:#212327}
+.bg-\[\#24272c\]{background-color:#24272c}
+.bg-\[\#2a1a1a\]{background-color:#2a1a1a}
+.bg-\[\#2a2c31\]{background-color:#2a2c31}
+.bg-\[\#6d7f62\]{background-color:#6d7f62}
+.bg-\[\#cc3322\]{background-color:#cc3322}
+.bg-\[\#dd7722\]{background-color:#dd7722}
+.bg-\[\#e0b022\]{background-color:#e0b022}
+.bg-\[\#e5dec9\]{background-color:#e5dec9}
+.bg-amber-500{background-color:#f59e0b}
+.bg-amber-600{background-color:#d97706}
+.bg-black\/80{background-color:rgba(0,0,0,0.8)}
+.bg-red-500{background-color:#ef4444}
+.bg-red-600{background-color:#dc2626}
+.bg-red-700{background-color:#b91c1c}
+.bg-slate-700{background-color:#334155}
+.bg-slate-800{background-color:#1e293b}
+.bg-white{background-color:#fff}
+.border-\[\#353842\]{border-color:#353842}
+.border-\[\#373a42\]{border-color:#373a42}
+.border-\[\#3e424c\]{border-color:#3e424c}
+.border-\[\#3f434d\]{border-color:#3f434d}
+.border-\[\#4a3a3a\]{border-color:#4a3a3a}
+.border-\[\#4a5843\]{border-color:#4a5843}
+.border-\[\#53634b\]{border-color:#53634b}
+.border-\[\#992211\]{border-color:#992211}
+.border-\[\#aa5511\]{border-color:#aa5511}
+.border-\[\#b08011\]{border-color:#b08011}
+.border-\[\#b5ae99\]{border-color:#b5ae99}
+.border-amber-400{border-color:#fbbf24}
+.border-amber-600\/50{border-color:rgba(217,119,6,0.5)}
+.border-amber-800{border-color:#92400e}
+.border-emerald-400{border-color:#34d399}
+.border-red-200{border-color:#fecaca}
+.border-red-900{border-color:#7f1d1d}
+.border-slate-600{border-color:#475569}
+.border-slate-700{border-color:#334155}
+.border-slate-800{border-color:#1e293b}
+.border-slate-900{border-color:#0f172a}
+.shadow-\[0_0_6px_\#ef4444\]{box-shadow:0 0 6px #ef4444}
+.text-amber-400{color:#fbbf24}
+.text-amber-500{color:#f59e0b}
+.text-amber-950{color:#451a03}
+.text-slate-100{color:#f1f5f9}
+.text-slate-200{color:#e2e8f0}
+.text-slate-300{color:#cbd5e1}
+.text-slate-400{color:#94a3b8}
+.text-slate-950{color:#020617}
+.text-white{color:#fff}
+.hover\:bg-\[\#dd4433\]:hover{background-color:#dd4433}
+.hover\:bg-\[\#ee8833\]:hover{background-color:#ee8833}
+.hover\:bg-\[\#f0c033\]:hover{background-color:#f0c033}
+.hover\:bg-\[\#f5eee0\]:hover{background-color:#f5eee0}
+.hover\:bg-amber-500:hover{background-color:#f59e0b}
+.hover\:bg-red-500:hover{background-color:#ef4444}
+.hover\:bg-slate-600:hover{background-color:#475569}
+.hover\:bg-slate-700:hover{background-color:#334155}
+.hover\:text-white:hover{color:#fff}
+@media (min-width:640px){
+.sm\:flex-row{flex-direction:row}
+.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sm\:justify-end{justify-content:flex-end}
+.sm\:p-2\.5{padding:0.625rem}
+.sm\:p-3{padding:0.75rem}
+.sm\:p-4{padding:1rem}
+.sm\:h-16{height:4rem}
+.sm\:h-2{height:0.5rem}
+.sm\:h-20{height:5rem}
+.sm\:h-9{height:2.25rem}
+.sm\:w-2{width:0.5rem}
+.sm\:text-\[10px\]{font-size:10px;line-height:1.2}
+.sm\:text-\[11px\]{font-size:11px;line-height:1.2}
+.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}
+.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}
+.sm\:text-xs{font-size:.75rem;line-height:1rem}
+.sm\:w-auto{width:auto}
+}
+@media (min-width:1024px){
+.lg\:col-span-5{grid-column:span 5/span 5}
+.lg\:col-span-7{grid-column:span 7/span 7}
+.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}
+}
+        /* Custom Industrial Hardware Styling (STRICT NO-NEON) */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #1a1b1e;
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    .font-mono-lcd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    }
+
+    .font-hardware {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; letter-spacing: .02em;
+    }
+
+    /* 16-Step Horizontal Row CSS Grid Layout (classic style) */
+    .grid-cols-16 {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+    }
+
+    .grid-cols-17 {
+      display: grid;
+      grid-template-columns: minmax(80px, 1.2fr) repeat(16, minmax(0, 1fr));
+    }
+
+    /* Hardware LCD Green Dot Matrix Screen (Authentic 90s Hardware Look) */
+    .lcd-screen {
+      background-color: #788a6d;
+      color: #12210e;
+      border: 3px solid #4a5742;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.04) 0px,
+        rgba(0, 0, 0, 0.04) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+    }
+
+    /* Tactile Hardware Rubber Pads */
+    .cm-pad {
+      background: linear-gradient(145deg, #42464e, #2f3238);
+      box-shadow: 2px 3px 6px rgba(0,0,0,0.5), inset 1px 1px 1px rgba(255,255,255,0.1);
+      border: 1px solid #232529;
+      transition: all 0.05s ease;
+    }
+
+    .cm-pad:active, .cm-pad.active-press {
+      background: linear-gradient(145deg, #282a2f, #3b3f46);
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 2px 4px rgba(0,0,0,0.5);
+      border-color: #d97706; /* Hardware Amber Trigger Ring */
+    }
+
+    .cm-pad.selected-pad {
+      border: 2px solid #f59e0b;
+    }
+
+    /* Mechanical Tactile Buttons */
+    .btn-tactile {
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      color: #0f172a;
+      border-bottom: 3px solid #94a3b8;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .btn-tactile:active {
+      transform: translateY(2px);
+      border-bottom: 1px solid #94a3b8;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.2);
+    }
+
+    /* Specialized Hardware Action Buttons */
+    .btn-rec {
+      background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+      color: #ffffff;
+      border-bottom: 3px solid #7f1d1d;
+    }
+    .btn-rec.active-rec {
+      background: #ef4444;
+      animation: pulse-rec 1s infinite;
+    }
+
+    .btn-play {
+      background: linear-gradient(180deg, #15803d 0%, #166534 100%);
+      color: #ffffff;
+      border-bottom: 3px solid #14532d;
+    }
+    .btn-stop {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      color: #ffffff;
+      border-bottom: 3px solid #1e293b;
+    }
+
+    @keyframes pulse-rec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Hardware Knobs & Sliders */
+    input[type=range] {
+      accent-color: #f59e0b;
+    }
+
+    /* Custom Scrollbar for Matrix */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #272a30;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-3 min-h-screen flex flex-col items-center justify-center bg-[#18191c] overflow-x-hidden">
+
+  <!-- MAIN HARDWARE CHASSIS CONTAINER -->
+  <div class="w-full max-w-6xl bg-[#2a2c31] border-2 border-[#3f434d] rounded-xl shadow-2xl p-2.5 sm:p-4 text-slate-200">
+
+    <!-- TOP HEADER BAR: BRANDING & LANGUAGE SWITCH -->
+    <div class="flex flex-col sm:flex-row items-center justify-between border-b border-[#3e424c] pb-2 mb-2.5 gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-3.5 h-3.5 rounded-full bg-amber-600 border border-amber-400"></div>
+        <h1 class="font-hardware text-lg sm:text-xl font-bold tracking-wider text-slate-100 flex items-center gap-2">
+          ComfyMusic <span class="text-[10px] sm:text-xs px-2 py-0.5 bg-slate-700 text-amber-400 rounded border border-slate-600">v1.0</span>
+        </h1>
+      </div>
+
+      <!-- Quick Controls & EN/JP Language Switch -->
+      <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex items-center gap-2 bg-[#202226] px-2.5 py-1 rounded border border-[#353842]">
+          <span class="text-xs font-semibold text-slate-400" data-i18n="lang_label">LANGUAGE</span>
+          <button id="btn-lang-en" onclick="setLanguage('en')" class="px-2 py-0.5 text-xs font-bold rounded bg-amber-600 text-slate-950">EN</button>
+          <button id="btn-lang-jp" onclick="setLanguage('jp')" class="px-2 py-0.5 text-xs font-bold rounded bg-slate-700 text-slate-300 hover:bg-slate-600">JP</button>
+        </div>
+
+        <button onclick="openExportModal()" class="px-3 py-1 text-xs font-bold bg-amber-600 hover:bg-amber-500 text-slate-950 rounded border-b-2 border-amber-800 transition flex items-center gap-1 shadow">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span data-i18n="export_audio_btn">EXPORT AUDIO</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- WORKSTATION MAIN LAYOUT (2 COLUMNS) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+      <!-- LEFT COLUMN: RETRO LCD DISPLAY & SEQUENCER / SOUND CONTROLS (7 COLS) -->
+      <div class="lg:col-span-7 flex flex-col gap-2.5">
+
+        <!-- AUTHENTIC HARDWARE LCD DISPLAY WINDOW -->
+        <div class="lcd-screen p-2.5 rounded-md flex flex-col gap-1.5 font-mono-lcd relative overflow-hidden">
+          
+          <!-- LCD Header Info Bar -->
+          <div class="flex items-center justify-between text-xs border-b border-[#53634b] pb-1 font-bold">
+            <div class="flex items-center gap-2">
+              <span>SEQ: 16 STEPS</span>
+              <span>|</span>
+              <span id="lcd-status">STOPPED</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span>BPM: <span id="lcd-bpm-val">120</span></span>
+              <span>BAR: <span id="lcd-bar-val">01:01</span></span>
+            </div>
+          </div>
+
+          <!-- LCD Active Pad Title & Duration -->
+          <div class="flex flex-wrap justify-between items-center gap-1 text-xs pt-0.5">
+            <span class="font-bold">PAD: <span id="lcd-pad-name" class="underline truncate min-w-0">PAD 01 (Sub Kick)</span></span>
+            <span id="lcd-sample-info">44.1kHz | 0.40s</span>
+          </div>
+
+          <!-- LCD Waveform Canvas & Trim Handles -->
+          <div class="relative w-full h-14 sm:h-16 bg-[#6d7f62] border border-[#4a5843] rounded overflow-hidden mt-0.5">
+            <canvas id="waveform-canvas" class="w-full h-full"></canvas>
+          </div>
+
+          <!-- LCD Trim Range Controls -->
+          <div class="grid grid-cols-2 gap-2 text-[10px] pt-0.5">
+            <div class="flex items-center gap-1">
+              <span data-i18n="trim_start">START:</span>
+              <input type="range" id="trim-start" min="0" max="1" step="0.001" value="0" class="w-full h-1" oninput="updatePadTrim()">
+            </div>
+            <div class="flex items-center gap-1">
+              <span data-i18n="trim_end">END:</span>
+              <input type="range" id="trim-end" min="0" max="1" step="0.001" value="1" class="w-full h-1" oninput="updatePadTrim()">
+            </div>
+          </div>
+
+          <!-- LCD Active Pad Focused 16-Step Sequencer Strip (classic drum machine Horizontal Layout) -->
+          <div class="mt-0.5 pt-1.5 border-t border-[#53634b]">
+            <div class="flex justify-between items-center text-[10px] font-bold mb-1">
+              <span data-i18n="focused_pad_seq">PAD STEP PATTERN (1-16)</span>
+              <span id="focused-pad-label" class="text-amber-950 font-bold">PAD 1</span>
+            </div>
+            <div id="step-strip-container" class="grid grid-cols-16 gap-1">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SOUND ENGINE PARAMETERS PANEL (PER PAD) -->
+        <div class="bg-[#212327] border border-[#373a42] p-2 sm:p-2.5 rounded-md">
+          <div class="text-xs font-bold text-amber-500 font-hardware mb-1.5 flex items-center justify-between border-b border-slate-700 pb-1">
+            <span data-i18n="sound_params">PAD PARAMETERS & SYNTH</span>
+            <span id="param-pad-title" class="text-slate-300 truncate min-w-0">PAD 01: Sub Kick</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <!-- Pitch -->
+            <div>
+              <div class="flex justify-between text-slate-400 mb-0.5 text-[11px]">
+                <span data-i18n="pitch">Pitch</span>
+                <span id="val-pitch" class="text-amber-400 font-mono">0 st</span>
+              </div>
+              <input type="range" id="param-pitch" min="-24" max="24" value="0" class="w-full h-1" oninput="updatePadParam('pitch', this.value)">
+            </div>
+
+            <!-- Volume -->
+            <div>
+              <div class="flex justify-between text-slate-400 mb-0.5 text-[11px]">
+                <span data-i18n="vol">Volume</span>
+                <span id="val-vol" class="text-amber-400 font-mono">100%</span>
+              </div>
+              <input type="range" id="param-vol" min="0" max="1" step="0.01" value="1" class="w-full h-1" oninput="updatePadParam('volume', this.value)">
+            </div>
+
+            <!-- Pan -->
+            <div>
+              <div class="flex justify-between text-slate-400 mb-0.5 text-[11px]">
+                <span data-i18n="pan">Pan</span>
+                <span id="val-pan" class="text-amber-400 font-mono">C</span>
+              </div>
+              <input type="range" id="param-pan" min="-1" max="1" step="0.05" value="0" class="w-full h-1" oninput="updatePadParam('pan', this.value)">
+            </div>
+
+            <!-- Cutoff -->
+            <div>
+              <div class="flex justify-between text-slate-400 mb-0.5 text-[11px]">
+                <span data-i18n="cutoff">Filter</span>
+                <span id="val-cutoff" class="text-amber-400 font-mono">20kHz</span>
+              </div>
+              <input type="range" id="param-cutoff" min="200" max="20000" step="100" value="20000" class="w-full h-1" oninput="updatePadParam('cutoff', this.value)">
+            </div>
+
+            <!-- Attack -->
+            <div>
+              <div class="flex justify-between text-slate-400 mb-0.5 text-[11px]">
+                <span data-i18n="attack">Attack</span>
+                <span id="val-attack" class="text-amber-400 font-mono">0.00s</span>
+              </div>
+              <input type="range" id="param-attack" min="0" max="1" step="0.01" value="0" class="w-full h-1" oninput="updatePadParam('attack', this.value)">
+            </div>
+
+            <!-- Decay -->
+            <div>
+              <div class="flex justify-between text-slate-400 mb-0.5 text-[11px]">
+                <span data-i18n="decay">Decay</span>
+                <span id="val-decay" class="text-amber-400 font-mono">0.50s</span>
+              </div>
+              <input type="range" id="param-decay" min="0.01" max="10" step="0.01" value="0.5" class="w-full h-1" oninput="updatePadParam('decay', this.value)">
+            </div>
+
+            <!-- Mute & Solo & Reverse Toggles -->
+            <div class="col-span-2 flex items-center justify-around bg-[#191a1d] p-1 rounded border border-slate-700">
+              <button id="btn-reverse" onclick="togglePadReverse()" class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-300" data-i18n="reverse">REVERSE</button>
+              <button id="btn-mute" onclick="togglePadMute()" class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-300" data-i18n="mute">MUTE</button>
+              <button id="btn-solo" onclick="togglePadSolo()" class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-300" data-i18n="solo">SOLO</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN SEQUENCER CONTROLS PANEL -->
+        <div class="bg-[#212327] border border-[#373a42] p-2 sm:p-2.5 rounded-md flex flex-col gap-2">
+          
+          <!-- Master BPM, Swing, Quantize, Metronome controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <!-- Tempo BPM -->
+            <div>
+              <label class="block text-slate-400 font-bold mb-0.5 text-[11px]" data-i18n="tempo">TEMPO (BPM)</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="input-bpm" min="40" max="240" value="120" onchange="setBpm(this.value)" class="w-14 bg-[#16171a] border border-slate-600 px-1.5 py-0.5 rounded text-amber-400 font-mono font-bold text-xs">
+                <button onclick="tapTempo()" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-[10px] font-bold rounded" data-i18n="tap">TAP</button>
+              </div>
+            </div>
+
+            <!-- Swing -->
+            <div>
+              <label class="block text-slate-400 font-bold mb-0.5 text-[11px]" data-i18n="swing">SWING</label>
+              <select id="select-swing" onchange="setSwing(this.value)" class="w-full bg-[#16171a] border border-slate-600 px-1 py-0.5 rounded text-slate-200 font-mono text-xs">
+                <option value="50">50% (Off)</option>
+                <option value="54">54% (Light)</option>
+                <option value="58" selected>58% (Classic)</option>
+                <option value="62">62% (Medium)</option>
+                <option value="66">66% (Heavy)</option>
+                <option value="72">72% (Hard)</option>
+              </select>
+            </div>
+
+            <!-- Input Quantize -->
+            <div>
+              <label class="block text-slate-400 font-bold mb-0.5 text-[11px]" data-i18n="quantize">QUANTIZE</label>
+              <select id="select-quantize" onchange="setQuantize(this.value)" class="w-full bg-[#16171a] border border-slate-600 px-1 py-0.5 rounded text-slate-200 font-mono text-xs">
+                <option value="off">Off</option>
+                <option value="8">1/8 Note</option>
+                <option value="16" selected>1/16 Note</option>
+              </select>
+            </div>
+
+            <!-- Metronome Click Toggle -->
+            <div>
+              <label class="block text-slate-400 font-bold mb-0.5 text-[11px]" data-i18n="metronome">METRONOME</label>
+              <button id="btn-metronome" onclick="toggleMetronome()" class="w-full py-0.5 bg-slate-700 text-slate-300 font-bold rounded text-xs" data-i18n="click_off">CLICK OFF</button>
+            </div>
+          </div>
+
+          <!-- Sequencer Transport Buttons (REC, PLAY, STOP, CLEAR) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-700">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-rec" onclick="pressRecord()" class="btn-tactile btn-rec px-3 py-1 font-hardware font-bold rounded text-xs tracking-wider flex items-center gap-1">
+                <div class="w-2 h-2 rounded-full bg-white"></div>
+                <span data-i18n="rec">REC</span>
+              </button>
+              <button id="btn-play" onclick="pressPlay()" class="btn-tactile btn-play px-4 py-1 font-hardware font-bold rounded text-xs tracking-wider flex items-center gap-1">
+                <span>▶</span>
+                <span data-i18n="play">PLAY</span>
+              </button>
+              <button id="btn-stop" onclick="pressStop()" class="btn-tactile btn-stop px-4 py-1 font-hardware font-bold rounded text-xs tracking-wider flex items-center gap-1">
+                <span>■</span>
+                <span data-i18n="stop">STOP</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="clearCurrentPattern()" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold rounded border-b-2 border-slate-900" data-i18n="clear_seq">CLEAR PATTERN</button>
+              <button onclick="toggleMatrixModal()" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-bold rounded border-b-2 border-amber-800" data-i18n="grid_view">16x16 GRID</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: 4x4 ComfyMusic PAD GRID & PAD TOOLBAR (5 COLS) -->
+      <div class="lg:col-span-5 flex flex-col gap-2.5">
+
+        <!-- Selected Pad Action Header & Mic / Load Buttons -->
+        <div class="bg-[#212327] border border-[#373a42] p-2 sm:p-2.5 rounded-md flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-500 font-hardware" data-i18n="selected_pad_actions">PAD SAMPLE SOURCE</span>
+            <span id="selected-pad-badge" class="text-xs px-2 py-0.5 bg-amber-600 text-slate-950 font-bold rounded">PAD 1</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <!-- Custom Sample File Load -->
+            <label class="cursor-pointer px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold rounded text-center border-b-2 border-slate-900 block truncate text-xs">
+              <span data-i18n="load_sample">LOAD SAMPLE</span>
+              <input type="file" id="file-input" accept="audio/*" class="hidden" onchange="loadPadSampleFile(event)">
+            </label>
+
+            <!-- Mic Recording Button -->
+            <button id="btn-mic-rec" onclick="toggleMicRecording()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold rounded border-b-2 border-slate-900 truncate text-xs">
+              <span id="mic-label" data-i18n="mic_rec">REC MIC</span>
+            </button>
+            <button id="btn-reset-pad" onclick="resetSelectedPad()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold rounded border-b-2 border-slate-900 truncate text-xs">
+              <span data-i18n="reset_pad">RESET PAD</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- THE 16 ComfyMusic RUBBER PADS GRID (4x4) -->
+        <div class="bg-[#212327] border border-[#373a42] p-2 sm:p-3 rounded-md flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-700 pb-1">
+            <span class="font-hardware font-bold text-slate-200" data-i18n="pad_grid_title">16-PAD MATRIX</span>
+            <span data-i18n="drag_drop_hint" class="text-[10px]">Drag & Drop WAV/MP3 onto pad</span>
+          </div>
+
+          <!-- 4x4 PAD GRID -->
+          <div id="pads-grid" class="grid grid-cols-4 gap-2">
+            <!-- Rendered dynamically by JS -->
+          </div>
+
+          <!-- Keyboard Keymap Quick Reference -->
+          <div class="bg-[#18191c] p-2 rounded border border-slate-800 text-[10px] sm:text-[11px] text-slate-400 font-mono">
+            <div class="font-bold text-amber-500 mb-0.5 font-hardware text-xs" data-i18n="keymap_title">KEYBOARD BINDINGS</div>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-0.5">
+              <div>Pads 01-04: <span class="text-slate-200 font-bold">[4] [5] [6] [7]</span></div>
+              <div>Pads 05-08: <span class="text-slate-200 font-bold">[R] [T] [Y] [U]</span></div>
+              <div>Pads 09-12: <span class="text-slate-200 font-bold">[F] [G] [H] [J]</span></div>
+              <div>Pads 13-16: <span class="text-slate-200 font-bold">[V] [B] [N] [M]</span></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="flex items-center justify-between gap-2 pt-2 mt-2.5 border-t border-[#3e424c] text-[10px] sm:text-[11px] text-slate-400">
+      <span id="save-status" role="status">Local save: not saved yet</span>
+      <span>ComfyMusic v1.0</span>
+    </div>
+  </div>
+
+  <!-- 16x16 FULL SEQUENCER MATRIX MODAL -->
+  <div id="matrix-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-[#24272c] border-2 border-slate-600 rounded-xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-3 bg-[#1b1c20] border-b border-slate-700 flex justify-between items-center">
+        <h2 class="font-hardware text-base sm:text-lg font-bold text-amber-400" data-i18n="matrix_title">FULL 16x16 PATTERN SEQUENCER MATRIX</h2>
+        <button onclick="toggleMatrixModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-4 overflow-x-auto overflow-y-auto flex-1">
+        <div class="min-w-[700px]">
+          <!-- Step Numbers Header -->
+          <div class="grid grid-cols-17 gap-1 mb-2 text-center text-xs font-mono font-bold text-slate-400">
+            <div class="text-left font-hardware text-amber-500">PAD / STEP</div>
+            <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div>
+          </div>
+
+          <!-- Matrix Grid Rows -->
+          <div id="matrix-rows-container" class="flex flex-col gap-1.5">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-[#1b1c20] border-t border-slate-700 flex justify-between items-center text-xs">
+        <span class="text-slate-400" data-i18n="matrix_hint">Click steps to toggle drum triggers on/off</span>
+        <button onclick="toggleMatrixModal()" class="px-4 py-1.5 bg-amber-600 text-slate-950 font-bold rounded" data-i18n="close">CLOSE MATRIX</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO EXPORT MODAL -->
+  <div id="export-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-[#24272c] border-2 border-slate-600 rounded-xl max-w-md w-full p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+        <h2 class="font-hardware text-lg font-bold text-amber-400" data-i18n="export_modal_title">AUDIO EXPORT WORKSTATION</h2>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1" data-i18n="export_format">EXPORT FORMAT</label>
+          <div class="w-full bg-[#18191c] border border-slate-600 p-2 rounded text-slate-200 font-bold" data-i18n="wav_only">WAV (16-bit Stereo PCM)</div>
+        </div>
+
+        <!-- Pattern Repeats / Bars -->
+        <div>
+          <label class="block text-slate-300 font-bold mb-1" data-i18n="export_loops">PATTERN REPEATS / LOOPS</label>
+          <select id="export-loops" class="w-full bg-[#18191c] border border-slate-600 p-2 rounded text-slate-200 font-bold">
+            <option value="1">1 Loop (1 Bar / 16 Steps)</option>
+            <option value="2">2 Loops (2 Bars)</option>
+            <option value="4" selected>4 Loops (4 Bars)</option>
+            <option value="8">8 Loops (8 Bars)</option>
+          </select>
+        </div>
+
+        <!-- File Name -->
+        <div>
+          <label class="block text-slate-300 font-bold mb-1" data-i18n="export_filename">FILE NAME</label>
+          <input type="text" id="export-filename" value="ComfyMusic_Pattern_01" maxlength="80" class="w-full bg-[#18191c] border border-slate-600 p-2 rounded text-amber-400 font-mono font-bold">
+        </div>
+
+        <!-- Progress Bar / Status -->
+        <div id="export-status-box" class="hidden bg-[#18191c] p-3 rounded border border-amber-600/50 flex flex-col gap-2">
+          <div class="flex justify-between text-[11px] font-bold text-amber-400">
+            <span id="export-status-text">Rendering pattern...</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div id="export-progress-bar" class="bg-amber-500 h-full w-0 transition-all duration-100"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-700">
+        <button onclick="closeExportModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold rounded" data-i18n="cancel">CANCEL</button>
+        <button id="btn-start-export" onclick="executeAudioExport()" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-bold rounded border-b-2 border-amber-800 flex items-center gap-1">
+          <span data-i18n="render_export">RENDER & DOWNLOAD</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT ENGINE & WEB AUDIO LOGIC -->
+  <script>
+    /* ===================================================================
+       TRANSLATION DICTIONARY (ENGLISH DEFAULT / JAPANESE TOGGLE)
+       =================================================================== */
+    const i18n = {
+      en: {
+        lang_label: "LANGUAGE",
+        export_audio_btn: "EXPORT AUDIO",
+        trim_start: "START:",
+        trim_end: "END:",
+        focused_pad_seq: "PAD STEP PATTERN (1-16)",
+        sound_params: "PAD PARAMETERS & SYNTH",
+        pitch: "Pitch",
+        vol: "Volume",
+        pan: "Pan",
+        cutoff: "Filter",
+        attack: "Attack",
+        decay: "Decay",
+        reverse: "REVERSE",
+        mute: "MUTE",
+        solo: "SOLO",
+        tempo: "TEMPO (BPM)",
+        tap: "TAP",
+        swing: "SWING",
+        quantize: "QUANTIZE",
+        metronome: "METRONOME",
+        click_off: "CLICK OFF",
+        click_on: "CLICK ON",
+        rec: "REC",
+        play: "PLAY",
+        stop: "STOP",
+        clear_seq: "CLEAR PATTERN",
+        grid_view: "16x16 GRID",
+        selected_pad_actions: "PAD SAMPLE SOURCE",
+        load_sample: "LOAD SAMPLE",
+        reset_pad: "RESET PAD",
+        wav_only: "WAV (16-bit Stereo PCM)",
+        mic_rec: "REC MIC",
+        stop_mic: "STOP MIC",
+        pad_grid_title: "16-PAD MATRIX",
+        drag_drop_hint: "Drag & Drop WAV/MP3 onto pad",
+        keymap_title: "KEYBOARD BINDINGS",
+        matrix_title: "FULL 16x16 PATTERN SEQUENCER MATRIX",
+        matrix_hint: "Click steps to toggle drum triggers on/off",
+        close: "CLOSE MATRIX",
+        export_modal_title: "AUDIO EXPORT WORKSTATION",
+        export_format: "EXPORT FORMAT",
+        export_loops: "PATTERN REPEATS / LOOPS",
+        export_filename: "FILE NAME",
+        cancel: "CANCEL",
+        render_export: "RENDER & DOWNLOAD"
+      },
+      jp: {
+        lang_label: "言語",
+        export_audio_btn: "オーディオ書き出し",
+        trim_start: "開始:",
+        trim_end: "終了:",
+        focused_pad_seq: "パッドステップパターン (1-16)",
+        sound_params: "パッド音色パラメータ",
+        pitch: "ピッチ",
+        vol: "音量",
+        pan: "パン",
+        cutoff: "フィルター",
+        attack: "アタック",
+        decay: "ディケイ",
+        reverse: "逆再生",
+        mute: "ミュート",
+        solo: "ソロ",
+        tempo: "テンポ (BPM)",
+        tap: "タップ",
+        swing: "スウィング",
+        quantize: "クオンタイズ",
+        metronome: "メトロノーム",
+        click_off: "メトロノーム OFF",
+        click_on: "メトロノーム ON",
+        rec: "録音",
+        play: "再生",
+        stop: "停止",
+        clear_seq: "パターン消去",
+        grid_view: "16x16 グリッド",
+        selected_pad_actions: "パッド音声ソース",
+        load_sample: "音声読み込み",
+        reset_pad: "パッド初期化",
+        wav_only: "WAV (16-bit ステレオ PCM)",
+        mic_rec: "マイク録音",
+        stop_mic: "録音停止",
+        pad_grid_title: "16パッド・マトリックス",
+        drag_drop_hint: "ドラッグ＆ドロップで音声割り当て",
+        keymap_title: "キーボード割り当て一覧",
+        matrix_title: "全体 16x16 パターンシーケンサー",
+        matrix_hint: "マス目をクリックして発音ステップをオン/オフ",
+        close: "閉じる",
+        export_modal_title: "オーディオ書き出し設定",
+        export_format: "出力フォーマット",
+        export_loops: "小節繰り返し (ループ数)",
+        export_filename: "ファイル名",
+        cancel: "キャンセル",
+        render_export: "書き出し開始"
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('btn-lang-en').className = lang === 'en' 
+        ? "px-2 py-0.5 text-xs font-bold rounded bg-amber-600 text-slate-950" 
+        : "px-2 py-0.5 text-xs font-bold rounded bg-slate-700 text-slate-300 hover:bg-slate-600";
+      document.getElementById('btn-lang-jp').className = lang === 'jp' 
+        ? "px-2 py-0.5 text-xs font-bold rounded bg-amber-600 text-slate-950" 
+        : "px-2 py-0.5 text-xs font-bold rounded bg-slate-700 text-slate-300 hover:bg-slate-600";
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.innerText = i18n[lang][key];
+        }
+      });
+      document.documentElement.lang = lang === 'jp' ? 'ja' : 'en';
+      updateMetronomeButtonText();
+      updateMicButtonText();
+      scheduleSave();
+    }
+
+    function updateMetronomeButtonText() {
+      const btn = document.getElementById('btn-metronome');
+      if (metronomeEnabled) {
+        btn.innerText = i18n[currentLang].click_on;
+        btn.className = "w-full py-0.5 bg-amber-600 text-slate-950 font-bold rounded text-xs";
+      } else {
+        btn.innerText = i18n[currentLang].click_off;
+        btn.className = "w-full py-0.5 bg-slate-700 text-slate-300 font-bold rounded text-xs";
+      }
+    }
+
+    /* ===================================================================
+       WEB AUDIO API ENGINE & PAD DATA STRUCTURES
+       =================================================================== */
+    let audioCtx = null;
+    let masterGain = null;
+    let analyserNode = null;
+    // Offline context used only to create/decode buffers before any user
+    // gesture, so no AudioContext is created (and suspended) on page load.
+    const bufferCtx = new OfflineAudioContext(1, 1, 44100);
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.8;
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 2048;
+        masterGain.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    const padKeyMap = {
+      '4': 0, '5': 1, '6': 2, '7': 3,
+      'r': 4, 't': 5, 'y': 6, 'u': 7,
+      'f': 8, 'g': 9, 'h': 10, 'j': 11,
+      'v': 12, 'b': 13, 'n': 14, 'm': 15
+    };
+
+    const visualPadDisplayOrder = [
+      0, 1, 2, 3,
+      4, 5, 6, 7,
+      8, 9, 10, 11,
+      12, 13, 14, 15
+    ];
+
+    const keyLabelsByPadIndex = {
+      0: '4', 1: '5', 2: '6', 3: '7',
+      4: 'R', 5: 'T', 6: 'Y', 7: 'U',
+      8: 'F', 9: 'G', 10: 'H', 11: 'J',
+      12: 'V', 13: 'B', 14: 'N', 15: 'M'
+    };
+
+    // Pads State Array (16 pads)
+    const pads = [];
+    let activePadIndex = 0; // Pad 1 default selected
+
+    // 16-step Sequencer Pattern Matrix: sequence[padIndex][stepIndex] = boolean
+    const sequence = Array.from({ length: 16 }, () => Array(16).fill(false));
+
+    // Sequencer Parameters
+    let bpm = 120;
+    let swing = 58; // Classic Swing
+    let quantize = "16"; // 1/16th quantize default
+    let isPlaying = false;
+    let isRecording = false;
+    let metronomeEnabled = false;
+
+    let currentStep = 0;
+    let nextStepTime = 0; // base (unswung) time of the next step to schedule
+    let nextAbsStep = 0;
+    let scheduledSteps = []; // {abs, step, time, stepDuration} for recording
+    let playheadTimers = [];
+    let timerWorker = null;
+
+    function swingDelay(step, stepDuration) {
+      // Swing % is the share of a two-step pair taken by the first step.
+      if (step % 2 === 0) return 0;
+      return Math.max(0, (2 * swing / 100 - 1) * stepDuration);
+    }
+
+    // Tap Tempo state
+    let tapTimes = [];
+
+    // Mic recording state
+    let mediaRecorder = null;
+    let micAudioChunks = [];
+    let isMicRecording = false;
+
+    /* ===================================================================
+       SYNTHESIZE BUILT-IN HARDWARE DEFAULT DRUM KIT
+       =================================================================== */
+    const defaultPadNames = [
+        "Sub Kick", "Snare Drum", "Closed Hat", "Open Hat",
+        "Hand Clap", "Rimshot", "Low Tom", "Mid Tom",
+        "High Tom", "Crash Cymbal", "Bass Synth", "Synth Stab",
+        "Vintage Chime", "Shaker Perc", "Vocal Shot", "Sci-Fi FX"
+      ];
+    const defaultPadBuffers = [];
+
+    function generateDefaultKit() {
+      const sr = bufferCtx.sampleRate;
+
+      const defaultNames = defaultPadNames;
+
+      for (let i = 0; i < 16; i++) {
+        let buffer = null;
+        let duration = 0.3;
+
+        if (i === 0) { // Sub Kick
+          duration = 0.4;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let freq = 140 * Math.exp(-t * 28) + 38;
+            d[k] = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 10);
+            if (k < sr * 0.004) d[k] += (Math.random() * 2 - 1) * 0.4;
+          }
+        } else if (i === 1) { // Snare Drum
+          duration = 0.35;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let tone = Math.sin(2 * Math.PI * (190 * Math.exp(-t * 22) + 65) * t) * Math.exp(-t * 14);
+            let noise = (Math.random() * 2 - 1) * Math.exp(-t * 11);
+            d[k] = tone * 0.5 + noise * 0.5;
+          }
+        } else if (i === 2) { // Closed Hi-Hat
+          duration = 0.08;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let white = Math.random() * 2 - 1;
+            let hp = white - lastOut;
+            lastOut = white;
+            d[k] = hp * Math.exp(-t * 55) * 0.7;
+          }
+        } else if (i === 3) { // Open Hi-Hat
+          duration = 0.4;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let white = Math.random() * 2 - 1;
+            let hp = white - lastOut;
+            lastOut = white;
+            d[k] = hp * Math.exp(-t * 9) * 0.7;
+          }
+        } else if (i === 4) { // Clap
+          duration = 0.3;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let env = Math.exp(-t * 16);
+            if (t < 0.01) env *= 0.7;
+            else if (t < 0.02) env *= 0.85;
+            d[k] = (Math.random() * 2 - 1) * env;
+          }
+        } else if (i === 5) { // Rimshot
+          duration = 0.12;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            d[k] = Math.sin(2 * Math.PI * 820 * Math.exp(-t * 40) * t) * Math.exp(-t * 35);
+          }
+        } else if (i === 6) { // Low Tom
+          duration = 0.35;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            d[k] = Math.sin(2 * Math.PI * (120 * Math.exp(-t * 12) + 45) * t) * Math.exp(-t * 9);
+          }
+        } else if (i === 7) { // Mid Tom
+          duration = 0.3;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            d[k] = Math.sin(2 * Math.PI * (170 * Math.exp(-t * 14) + 65) * t) * Math.exp(-t * 11);
+          }
+        } else if (i === 8) { // High Tom
+          duration = 0.25;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            d[k] = Math.sin(2 * Math.PI * (230 * Math.exp(-t * 16) + 85) * t) * Math.exp(-t * 13);
+          }
+        } else if (i === 9) { // Crash Cymbal
+          duration = 1.2;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let metallic = Math.sin(2 * Math.PI * 3210 * t) + Math.sin(2 * Math.PI * 4890 * t);
+            d[k] = ((Math.random() * 2 - 1) * 0.7 + metallic * 0.3) * Math.exp(-t * 3.2);
+          }
+        } else if (i === 10) { // Bass Synth
+          duration = 0.45;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let saw = 2 * ((t * 55) - Math.floor(t * 55 + 0.5));
+            d[k] = saw * Math.exp(-t * 4.5) * 0.7;
+          }
+        } else if (i === 11) { // Synth Stab
+          duration = 0.35;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          const chord = [261.63, 311.13, 392.00, 466.16];
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let sum = 0;
+            chord.forEach(f => sum += Math.sin(2 * Math.PI * f * t));
+            d[k] = (sum / chord.length) * Math.exp(-t * 5.5);
+          }
+        } else if (i === 12) { // Vintage Chime
+          duration = 0.8;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let chime = Math.sin(2 * Math.PI * 1200 * t) * 0.5 + Math.sin(2 * Math.PI * 1800 * t) * 0.3 + Math.sin(2 * Math.PI * 2400 * t) * 0.2;
+            d[k] = chime * Math.exp(-t * 3.8);
+          }
+        } else if (i === 13) { // Shaker Perc
+          duration = 0.14;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            d[k] = (Math.random() * 2 - 1) * Math.sin(Math.PI * (k / d.length)) * 0.6;
+          }
+        } else if (i === 14) { // Vocal Synth Shot
+          duration = 0.28;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let freq = 280 * Math.exp(-t * 2.5);
+            let v = Math.sin(2 * Math.PI * freq * t) + 0.4 * Math.sin(2 * Math.PI * freq * 2 * t);
+            d[k] = v * Math.exp(-t * 7) * 0.6;
+          }
+        } else { // Sci-Fi FX
+          duration = 0.5;
+          buffer = bufferCtx.createBuffer(1, sr * duration, sr);
+          let d = buffer.getChannelData(0);
+          for (let k = 0; k < d.length; k++) {
+            let t = k / sr;
+            let freq = 120 + 1400 * (t / 0.5);
+            d[k] = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 2.8) * 0.6;
+          }
+        }
+
+        defaultPadBuffers[i] = buffer;
+        pads.push({
+          id: i,
+          custom: false,
+          name: defaultNames[i],
+          buffer: buffer,
+          pitch: 0,        // -24 to +24 semitones
+          volume: 1.0,     // 0.0 to 1.0
+          pan: 0.0,        // -1.0 to 1.0
+          attack: 0.005,   // seconds
+          decay: duration, // seconds
+          cutoff: 20000,   // Hz
+          reverse: false,
+          mute: false,
+          solo: false,
+          trimStart: 0.0,
+          trimEnd: 1.0
+        });
+      }
+
+      // Pre-fill a default pattern (only used when nothing is saved yet).
+      sequence[0][0] = true;
+      sequence[0][8] = true;
+      sequence[0][10] = true;
+      sequence[1][4] = true;
+      sequence[1][12] = true;
+      for(let s=0; s<16; s+=2) sequence[2][s] = true;
+      sequence[3][14] = true;
+      sequence[11][2] = true;
+      sequence[14][12] = true;
+    }
+
+    /* ===================================================================
+       PAD PLAYBACK SOUND ENGINE
+       =================================================================== */
+    function playPad(padIndex, when = 0) {
+      initAudioContext();
+      const pad = pads[padIndex];
+      if (!pad || !pad.buffer) return;
+
+      const anySolo = pads.some(p => p.solo);
+      if (anySolo && !pad.solo) return;
+      if (pad.mute) return;
+
+      const playTime = when > 0 ? when : audioCtx.currentTime;
+
+      let srcBuffer = pad.buffer;
+      if (pad.reverse) {
+        srcBuffer = createReversedBuffer(pad.buffer);
+      }
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = srcBuffer;
+
+      const pitchRatio = Math.pow(2, pad.pitch / 12);
+      source.playbackRate.value = pitchRatio;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = pad.cutoff;
+
+      let panner = null;
+      if (audioCtx.createStereoPanner) {
+        panner = audioCtx.createStereoPanner();
+        panner.pan.value = pad.pan;
+      }
+
+      const gainNode = audioCtx.createGain();
+      const now = playTime;
+      const attack = Math.max(0.001, pad.attack);
+      const decay = Math.max(0.01, pad.decay);
+      const vol = pad.volume;
+
+      gainNode.gain.setValueAtTime(0, now);
+      gainNode.gain.linearRampToValueAtTime(vol, now + attack);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay);
+
+      source.connect(filter);
+      if (panner) {
+        filter.connect(panner);
+        panner.connect(gainNode);
+      } else {
+        filter.connect(gainNode);
+      }
+      gainNode.connect(masterGain);
+
+      const bufDuration = pad.buffer.duration;
+      const duration = Math.max(0.01, (pad.trimEnd - pad.trimStart) * bufDuration);
+      const startTime = pad.reverse
+        ? (1 - pad.trimEnd) * bufDuration
+        : pad.trimStart * bufDuration;
+
+      source.start(now, startTime, duration);
+
+      if (when === 0 || Math.abs(when - audioCtx.currentTime) < 0.05) {
+        highlightPadTrigger(padIndex);
+      }
+    }
+
+    function createReversedBuffer(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const revBuf = bufferCtx.createBuffer(numChannels, buffer.length, buffer.sampleRate);
+      for (let c = 0; c < numChannels; c++) {
+        const srcData = buffer.getChannelData(c);
+        const destData = revBuf.getChannelData(c);
+        for (let i = 0; i < buffer.length; i++) {
+          destData[i] = srcData[buffer.length - 1 - i];
+        }
+      }
+      return revBuf;
+    }
+
+    function triggerMetronomeClick(when, step) {
+      if (!metronomeEnabled) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = (step % 4 === 0) ? 1200 : 800;
+      gain.gain.setValueAtTime(0.3, when);
+      gain.gain.exponentialRampToValueAtTime(0.001, when + 0.04);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(when);
+      osc.stop(when + 0.05);
+    }
+
+    /* ===================================================================
+       HARDWARE SEQUENCER SCHEDULER LOGIC
+       =================================================================== */
+    function scheduler() {
+      while (nextStepTime < audioCtx.currentTime + 0.1) {
+        const stepDuration = (60.0 / bpm) / 4;
+        scheduleStep(currentStep, nextStepTime + swingDelay(currentStep, stepDuration), nextAbsStep, stepDuration);
+        advanceStep(stepDuration);
+      }
+      if (isPlaying) {
+        timerWorker = setTimeout(scheduler, 25);
+      }
+    }
+
+    function scheduleStep(step, time, absStep, stepDuration) {
+      scheduledSteps.push({ abs: absStep, step: step, time: time, stepDuration: stepDuration });
+      const cutoff = audioCtx.currentTime - 2;
+      while (scheduledSteps.length && scheduledSteps[0].time < cutoff) scheduledSteps.shift();
+      if (step % 4 === 0) {
+        triggerMetronomeClick(time, step);
+      }
+
+      for (let p = 0; p < 16; p++) {
+        if (sequence[p][step]) {
+          playPad(p, time);
+        }
+      }
+
+      const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+      playheadTimers.push(setTimeout(() => {
+        if (isPlaying) updatePlayheadUI(step);
+      }, delayMs));
+    }
+
+    function advanceStep(stepDuration) {
+      nextStepTime += stepDuration;
+      currentStep = (currentStep + 1) % 16;
+      nextAbsStep++;
+    }
+
+    function pressPlay() {
+      initAudioContext();
+      if (isPlaying) return;
+      isPlaying = true;
+      currentStep = 0;
+      nextAbsStep = 0;
+      scheduledSteps = [];
+      nextStepTime = audioCtx.currentTime + 0.05;
+      document.getElementById('lcd-status').innerText = isRecording ? "RECORDING..." : "PLAYING";
+      document.getElementById('btn-play').classList.add('border-emerald-400');
+      scheduler();
+    }
+
+    function pressRecord() {
+      initAudioContext();
+      isRecording = !isRecording;
+      const btnRec = document.getElementById('btn-rec');
+      if (isRecording) {
+        btnRec.classList.add('active-rec');
+        document.getElementById('lcd-status').innerText = isPlaying ? "RECORDING..." : "REC READY";
+        if (!isPlaying) pressPlay();
+      } else {
+        btnRec.classList.remove('active-rec');
+        document.getElementById('lcd-status').innerText = isPlaying ? "PLAYING" : "STOPPED";
+      }
+    }
+
+    function pressStop() {
+      isPlaying = false;
+      isRecording = false;
+      clearTimeout(timerWorker);
+      playheadTimers.forEach(t => clearTimeout(t));
+      playheadTimers = [];
+      document.getElementById('lcd-bar-val').innerText = '01:01';
+      document.getElementById('lcd-status').innerText = "STOPPED";
+      document.getElementById('btn-rec').classList.remove('active-rec');
+      document.getElementById('btn-play').classList.remove('border-emerald-400');
+      updatePlayheadUI(-1);
+    }
+
+    function clearCurrentPattern() {
+      for (let p = 0; p < 16; p++) {
+        sequence[p].fill(false);
+      }
+      renderFocusedPadStepStrip();
+      renderMatrixModalGrid();
+      document.getElementById('lcd-status').innerText = "PATTERN CLEARED";
+      scheduleSave();
+    }
+
+    function setBpm(val) {
+      bpm = Math.max(40, Math.min(240, parseInt(val) || 120));
+      document.getElementById('lcd-bpm-val').innerText = bpm;
+      document.getElementById('input-bpm').value = bpm;
+      scheduleSave();
+    }
+
+    function tapTempo() {
+      const now = performance.now();
+      tapTimes.push(now);
+      if (tapTimes.length > 4) tapTimes.shift();
+      if (tapTimes.length > 1) {
+        let intervals = [];
+        for (let i = 1; i < tapTimes.length; i++) {
+          intervals.push(tapTimes[i] - tapTimes[i - 1]);
+        }
+        let avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        let calculatedBpm = Math.round(60000 / avgInterval);
+        setBpm(calculatedBpm);
+      }
+    }
+
+    function setSwing(val) {
+      swing = parseInt(val) || 50;
+      scheduleSave();
+    }
+
+    function setQuantize(val) {
+      quantize = ['off', '8', '16'].includes(val) ? val : '16';
+      scheduleSave();
+    }
+
+    function toggleMetronome() {
+      metronomeEnabled = !metronomeEnabled;
+      updateMetronomeButtonText();
+      scheduleSave();
+    }
+
+    /* ===================================================================
+       REAL-TIME PAD RECORDING INTO SEQUENCER
+       =================================================================== */
+    function recordPadHitInSequence(padIndex) {
+      if (!isRecording || !isPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      // Latest scheduled step that has already started.
+      let cur = null;
+      for (const entry of scheduledSteps) {
+        if (entry.time <= now) cur = entry; else break;
+      }
+      if (!cur) return;
+      const fraction = Math.min(1, Math.max(0, (now - cur.time) / cur.stepDuration));
+      const pos = cur.abs + fraction; // position in steps since transport start
+      let targetAbs;
+      if (quantize === 'off') {
+        targetAbs = cur.abs;
+      } else if (quantize === '8') {
+        targetAbs = Math.round(pos / 2) * 2;
+      } else { // '16'
+        targetAbs = Math.round(pos);
+      }
+      const stepHit = ((targetAbs % 16) + 16) % 16;
+      sequence[padIndex][stepHit] = true;
+      if (padIndex === activePadIndex) renderFocusedPadStepStrip();
+      renderMatrixModalGrid();
+      scheduleSave();
+    }
+
+    /* ===================================================================
+       UI RENDERING & HARDWARE PADS INTERACTION
+       =================================================================== */
+    function renderPadsGrid() {
+      const container = document.getElementById('pads-grid');
+      container.innerHTML = '';
+
+      visualPadDisplayOrder.forEach((padIndex) => {
+        const pad = pads[padIndex];
+        const padNum = padIndex + 1;
+        const keyLabel = keyLabelsByPadIndex[padIndex];
+
+        const padEl = document.createElement('div');
+        padEl.id = `pad-el-${padIndex}`;
+        padEl.className = `cm-pad rounded-lg p-2 flex flex-col justify-between h-16 sm:h-20 cursor-pointer relative select-none ${padIndex === activePadIndex ? 'selected-pad' : ''}`;
+        
+        padEl.addEventListener('dragover', (e) => { e.preventDefault(); padEl.classList.add('border-amber-400'); });
+        padEl.addEventListener('dragleave', () => { padEl.classList.remove('border-amber-400'); });
+        padEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          padEl.classList.remove('border-amber-400');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleSampleFileLoad(padIndex, e.dataTransfer.files[0]);
+          }
+        });
+
+        padEl.onclick = () => {
+          selectPad(padIndex);
+          playPad(padIndex);
+          recordPadHitInSequence(padIndex);
+        };
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex justify-between items-start w-full pointer-events-none';
+        const numSpan = document.createElement('span');
+        numSpan.className = 'text-[10px] sm:text-xs font-bold text-slate-400 font-mono';
+        numSpan.textContent = 'PAD ' + (padNum < 10 ? '0' + padNum : padNum);
+        const keySpan = document.createElement('span');
+        keySpan.className = 'text-[9px] sm:text-[10px] font-extrabold px-1 py-0.5 bg-[#202226] text-amber-400 border border-slate-700 rounded font-mono';
+        keySpan.textContent = '[' + keyLabel + ']';
+        topRow.appendChild(numSpan);
+        topRow.appendChild(keySpan);
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'text-xs font-hardware font-bold text-slate-200 truncate w-full pointer-events-none';
+        nameDiv.textContent = pad.name;
+        padEl.appendChild(topRow);
+        padEl.appendChild(nameDiv);
+
+        container.appendChild(padEl);
+      });
+    }
+
+    function selectPad(padIndex) {
+      activePadIndex = padIndex;
+      const pad = pads[padIndex];
+
+      for (let i = 0; i < 16; i++) {
+        const el = document.getElementById(`pad-el-${i}`);
+        if (el) {
+          if (i === padIndex) el.classList.add('selected-pad');
+          else el.classList.remove('selected-pad');
+        }
+      }
+
+      const padNumStr = (padIndex + 1 < 10 ? '0' : '') + (padIndex + 1);
+      document.getElementById('selected-pad-badge').innerText = `PAD ${padIndex + 1}`;
+      document.getElementById('lcd-pad-name').innerText = `PAD ${padNumStr} (${pad.name})`;
+      document.getElementById('param-pad-title').innerText = `PAD ${padNumStr}: ${pad.name}`;
+      document.getElementById('focused-pad-label').innerText = `PAD ${padIndex + 1}`;
+      if (pad.buffer) {
+        document.getElementById('lcd-sample-info').innerText =
+          (pad.buffer.sampleRate / 1000).toFixed(1) + 'kHz | ' + pad.buffer.duration.toFixed(2) + 's' + (pad.custom ? ' | CUSTOM' : ' | KIT');
+      }
+
+      document.getElementById('param-pitch').value = pad.pitch;
+      document.getElementById('val-pitch').innerText = `${pad.pitch} st`;
+
+      document.getElementById('param-vol').value = pad.volume;
+      document.getElementById('val-vol').innerText = `${Math.round(pad.volume * 100)}%`;
+
+      document.getElementById('param-pan').value = pad.pan;
+      document.getElementById('val-pan').innerText = pad.pan === 0 ? 'C' : pad.pan < 0 ? `L${Math.abs(Math.round(pad.pan*100))}` : `R${Math.round(pad.pan*100)}`;
+
+      document.getElementById('param-cutoff').value = pad.cutoff;
+      document.getElementById('val-cutoff').innerText = pad.cutoff >= 1000 ? `${(pad.cutoff/1000).toFixed(1)}kHz` : `${pad.cutoff}Hz`;
+
+      document.getElementById('param-attack').value = pad.attack;
+      document.getElementById('val-attack').innerText = `${pad.attack.toFixed(3)}s`;
+
+      document.getElementById('param-decay').value = pad.decay;
+      document.getElementById('val-decay').innerText = `${pad.decay.toFixed(2)}s`;
+
+      document.getElementById('trim-start').value = pad.trimStart;
+      document.getElementById('trim-end').value = pad.trimEnd;
+
+      updateMuteSoloReverseUI();
+      drawWaveform();
+      renderFocusedPadStepStrip();
+      scheduleSave();
+    }
+
+    function highlightPadTrigger(padIndex) {
+      const el = document.getElementById(`pad-el-${padIndex}`);
+      if (el) {
+        el.classList.add('active-press');
+        setTimeout(() => el.classList.remove('active-press'), 120);
+      }
+    }
+
+    function updatePadParam(param, value) {
+      const pad = pads[activePadIndex];
+      const valNum = parseFloat(value);
+
+      if (param === 'pitch') {
+        pad.pitch = parseInt(valNum);
+        document.getElementById('val-pitch').innerText = `${pad.pitch} st`;
+      } else if (param === 'volume') {
+        pad.volume = valNum;
+        document.getElementById('val-vol').innerText = `${Math.round(valNum * 100)}%`;
+      } else if (param === 'pan') {
+        pad.pan = valNum;
+        document.getElementById('val-pan').innerText = valNum === 0 ? 'C' : valNum < 0 ? `L${Math.abs(Math.round(valNum*100))}` : `R${Math.round(valNum*100)}`;
+      } else if (param === 'cutoff') {
+        pad.cutoff = valNum;
+        document.getElementById('val-cutoff').innerText = valNum >= 1000 ? `${(valNum/1000).toFixed(1)}kHz` : `${valNum}Hz`;
+      } else if (param === 'attack') {
+        pad.attack = valNum;
+        document.getElementById('val-attack').innerText = `${valNum.toFixed(3)}s`;
+      } else if (param === 'decay') {
+        pad.decay = valNum;
+        document.getElementById('val-decay').innerText = `${valNum.toFixed(2)}s`;
+      }
+      scheduleSave();
+    }
+
+    function updatePadTrim() {
+      const pad = pads[activePadIndex];
+      let start = parseFloat(document.getElementById('trim-start').value);
+      let end = parseFloat(document.getElementById('trim-end').value);
+      if (start >= end - 0.001) {
+        // Keep a minimum slice; move the handle that was not just dragged
+        // past the other one by clamping start, then end if needed.
+        start = Math.max(0, end - 0.001);
+        if (start >= end - 0.001) end = Math.min(1, start + 0.001);
+        document.getElementById('trim-start').value = start;
+        document.getElementById('trim-end').value = end;
+      }
+      pad.trimStart = start;
+      pad.trimEnd = end;
+      drawWaveform();
+      scheduleSave();
+    }
+
+    function togglePadReverse() {
+      const pad = pads[activePadIndex];
+      pad.reverse = !pad.reverse;
+      updateMuteSoloReverseUI();
+      drawWaveform();
+      scheduleSave();
+    }
+
+    function togglePadMute() {
+      const pad = pads[activePadIndex];
+      pad.mute = !pad.mute;
+      updateMuteSoloReverseUI();
+      scheduleSave();
+    }
+
+    function togglePadSolo() {
+      const pad = pads[activePadIndex];
+      pad.solo = !pad.solo;
+      updateMuteSoloReverseUI();
+      scheduleSave();
+    }
+
+    function updateMuteSoloReverseUI() {
+      const pad = pads[activePadIndex];
+      const btnRev = document.getElementById('btn-reverse');
+      const btnMute = document.getElementById('btn-mute');
+      const btnSolo = document.getElementById('btn-solo');
+
+      btnRev.className = pad.reverse ? "px-2 py-0.5 text-[10px] font-bold rounded bg-amber-600 text-slate-950" : "px-2 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-300";
+      btnMute.className = pad.mute ? "px-2 py-0.5 text-[10px] font-bold rounded bg-red-700 text-white" : "px-2 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-300";
+      btnSolo.className = pad.solo ? "px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500 text-slate-950" : "px-2 py-0.5 text-[10px] font-bold rounded bg-slate-700 text-slate-300";
+    }
+
+    /* ===================================================================
+       LCD WAVEFORM CANVAS DRAWING
+       =================================================================== */
+    function drawWaveform() {
+      const canvas = document.getElementById('waveform-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width = canvas.clientWidth;
+      const height = canvas.height = canvas.clientHeight;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = pads[activePadIndex];
+      if (!pad || !pad.buffer) return;
+
+      const rawData = pad.buffer.getChannelData(0);
+      const data = pad.reverse ? Float32Array.from(rawData).reverse() : rawData;
+      const step = Math.ceil(data.length / width);
+      const amp = height / 2;
+
+      ctx.fillStyle = "#6d7f62";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = "#4a5843";
+      ctx.beginPath();
+      ctx.moveTo(0, amp);
+      ctx.lineTo(width, amp);
+      ctx.stroke();
+
+      ctx.fillStyle = "#12210e";
+      for (let i = 0; i < width; i++) {
+        let min = 1.0;
+        let max = -1.0;
+        for (let j = 0; j < step; j++) {
+          let datum = data[(i * step) + j];
+          if (datum < min) min = datum;
+          if (datum > max) max = datum;
+        }
+        ctx.fillRect(i, (1 + min) * amp, 1, Math.max(1, (max - min) * amp));
+      }
+
+      const startX = pad.trimStart * width;
+      const endX = pad.trimEnd * width;
+
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(startX, 0);
+      ctx.lineTo(startX, height);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(endX, 0);
+      ctx.lineTo(endX, height);
+      ctx.stroke();
+    }
+
+    /* ===================================================================
+       STEP SEQUENCER STRIP (CLASSIC SINGLE HORIZONTAL ROW)
+       =================================================================== */
+    function renderFocusedPadStepStrip() {
+      const container = document.getElementById('step-strip-container');
+      container.innerHTML = '';
+
+      for (let s = 0; s < 16; s++) {
+        const isActive = sequence[activePadIndex][s];
+        const stepBtn = document.createElement('button');
+        stepBtn.id = `focused-step-${s}`;
+        
+        // classic drum machine 4-step color grouping button caps
+        let capColorClass = '';
+        if (s < 4) {
+          capColorClass = 'bg-[#cc3322] text-white border-[#992211] hover:bg-[#dd4433]'; // Red (Steps 1-4)
+        } else if (s < 8) {
+          capColorClass = 'bg-[#dd7722] text-white border-[#aa5511] hover:bg-[#ee8833]'; // Orange (Steps 5-8)
+        } else if (s < 12) {
+          capColorClass = 'bg-[#e0b022] text-slate-950 border-[#b08011] hover:bg-[#f0c033]'; // Yellow (Steps 9-12)
+        } else {
+          capColorClass = 'bg-[#e5dec9] text-slate-950 border-[#b5ae99] hover:bg-[#f5eee0]'; // White/Cream (Steps 13-16)
+        }
+
+        stepBtn.className = `h-8 sm:h-9 text-[9px] font-mono font-bold rounded-sm flex flex-col items-center justify-center p-0.5 border-b-2 shadow-sm transition-all relative ${capColorClass}`;
+        
+        const ledClass = isActive 
+          ? 'bg-red-500 shadow-[0_0_6px_#ef4444] border border-red-200' 
+          : 'bg-[#2a1a1a] border border-[#4a3a3a]';
+
+        const led = document.createElement('div');
+        led.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full mb-0.5 transition-all ' + ledClass;
+        const num = document.createElement('span');
+        num.className = 'leading-none';
+        num.textContent = String(s + 1);
+        stepBtn.appendChild(led);
+        stepBtn.appendChild(num);
+        
+        stepBtn.onclick = () => {
+          sequence[activePadIndex][s] = !sequence[activePadIndex][s];
+          renderFocusedPadStepStrip();
+          renderMatrixModalGrid();
+          scheduleSave();
+        };
+        container.appendChild(stepBtn);
+      }
+    }
+
+    function updatePlayheadUI(step) {
+      if (step >= 0) {
+        document.getElementById('lcd-bar-val').innerText = `01:${step + 1 < 10 ? '0' + (step + 1) : step + 1}`;
+      }
+
+      for (let s = 0; s < 16; s++) {
+        const stepBtn = document.getElementById(`focused-step-${s}`);
+        if (stepBtn) {
+          if (s === step) {
+            stepBtn.classList.add('ring-2', 'ring-white', 'scale-105', 'z-10');
+          } else {
+            stepBtn.classList.remove('ring-2', 'ring-white', 'scale-105', 'z-10');
+          }
+        }
+      }
+    }
+
+    function renderMatrixModalGrid() {
+      const container = document.getElementById('matrix-rows-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      for (let p = 0; p < 16; p++) {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-17 gap-1 items-center';
+
+        const label = document.createElement('div');
+        label.className = `text-xs font-hardware font-bold truncate cursor-pointer px-1 py-1 rounded ${p === activePadIndex ? 'bg-amber-600 text-slate-950' : 'text-slate-300 bg-slate-800'}`;
+        label.innerText = `${p+1}. ${pads[p].name}`;
+        label.onclick = () => { selectPad(p); };
+        row.appendChild(label);
+
+        for (let s = 0; s < 16; s++) {
+          const isActive = sequence[p][s];
+          const cell = document.createElement('button');
+          cell.className = `h-7 rounded border transition-colors ${
+            isActive 
+              ? 'bg-amber-500 border-amber-400 shadow-inner' 
+              : 'bg-slate-800 border-slate-700 hover:bg-slate-700'
+          }`;
+          cell.onclick = () => {
+            sequence[p][s] = !sequence[p][s];
+            renderMatrixModalGrid();
+            if (p === activePadIndex) renderFocusedPadStepStrip();
+            scheduleSave();
+          };
+          row.appendChild(cell);
+        }
+
+        container.appendChild(row);
+      }
+    }
+
+    function toggleMatrixModal() {
+      const modal = document.getElementById('matrix-modal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        renderMatrixModalGrid();
+      }
+    }
+
+    /* ===================================================================
+       SAMPLE FILE LOADING & MICROPHONE RECORDING
+       =================================================================== */
+    const MAX_SAMPLE_BYTES = 25 * 1024 * 1024;
+    const MAX_SAMPLE_SECONDS = 120;
+    const MAX_MIC_SECONDS = 30;
+    let micStream = null;
+    let micTimer = null;
+    // Original bytes of custom samples, keyed by pad index, for IndexedDB.
+    const customSampleData = {}; // index -> {name, type, data:ArrayBuffer}
+
+    function cleanPadName(name) {
+      return String(name || 'Sample').replace(/[<>\u0000-\u001f\u007f]/g, '').trim().slice(0, 40) || 'Sample';
+    }
+
+    function loadPadSampleFile(event) {
+      if (event.target.files && event.target.files[0]) {
+        handleSampleFileLoad(activePadIndex, event.target.files[0]);
+      }
+      event.target.value = '';
+    }
+
+    async function applyCustomSample(padIndex, name, type, arrayBuffer, statusText) {
+      const decoded = await bufferCtx.decodeAudioData(arrayBuffer.slice(0));
+      if (decoded.duration > MAX_SAMPLE_SECONDS) {
+        throw new Error('Sample is longer than ' + MAX_SAMPLE_SECONDS + ' seconds.');
+      }
+      const pad = pads[padIndex];
+      pad.buffer = decoded;
+      pad.name = cleanPadName(name);
+      pad.custom = true;
+      pad.decay = Math.min(decoded.duration, 10);
+      pad.trimStart = 0.0;
+      pad.trimEnd = 1.0;
+      customSampleData[padIndex] = { name: pad.name, type: type || '', data: arrayBuffer };
+      renderPadsGrid();
+      selectPad(padIndex);
+      document.getElementById('lcd-status').innerText = statusText;
+      scheduleSave();
+    }
+
+    async function handleSampleFileLoad(padIndex, file) {
+      if (file.size > MAX_SAMPLE_BYTES) {
+        document.getElementById('lcd-status').innerText = 'FILE TOO LARGE (MAX 25 MB)';
+        return;
+      }
+      if (file.type && !file.type.startsWith('audio/') && !/\.(wav|mp3|ogg|m4a|flac|aac|webm)$/i.test(file.name)) {
+        document.getElementById('lcd-status').innerText = 'NOT AN AUDIO FILE';
+        return;
+      }
+      try {
+        const buf = await file.arrayBuffer();
+        await applyCustomSample(padIndex, file.name.replace(/\.[^/.]+$/, ''), file.type, buf, 'SAMPLE LOADED');
+      } catch (e) {
+        document.getElementById('lcd-status').innerText = 'COULD NOT DECODE FILE';
+      }
+    }
+
+    function resetSelectedPad() {
+      const i = activePadIndex;
+      const pad = pads[i];
+      pad.buffer = defaultPadBuffers[i];
+      pad.name = defaultPadNames[i];
+      pad.custom = false;
+      pad.pitch = 0; pad.volume = 1.0; pad.pan = 0.0;
+      pad.attack = 0.005; pad.decay = defaultPadBuffers[i].duration;
+      pad.cutoff = 20000; pad.reverse = false; pad.mute = false; pad.solo = false;
+      pad.trimStart = 0.0; pad.trimEnd = 1.0;
+      delete customSampleData[i];
+      renderPadsGrid();
+      selectPad(i);
+      document.getElementById('lcd-status').innerText = 'PAD RESET';
+      scheduleSave();
+    }
+
+    function updateMicButtonText() {
+      const btn = document.getElementById('btn-mic-rec');
+      const label = document.getElementById('mic-label');
+      if (!btn || !label) return;
+      label.textContent = isMicRecording ? i18n[currentLang].stop_mic : i18n[currentLang].mic_rec;
+      btn.className = isMicRecording
+        ? "px-2.5 py-1.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded border-b-2 border-red-900 truncate animate-pulse text-xs"
+        : "px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold rounded border-b-2 border-slate-900 truncate text-xs";
+    }
+
+    function toggleMicRecording() {
+      if (!isMicRecording) startMicRecording(); else stopMicRecording();
+    }
+
+    async function startMicRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        document.getElementById('lcd-status').innerText = 'MIC NOT SUPPORTED HERE';
+        return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        document.getElementById('lcd-status').innerText = 'MIC ACCESS DENIED';
+        return;
+      }
+      isMicRecording = true;
+      micAudioChunks = [];
+      const targetPad = activePadIndex;
+      mediaRecorder = new MediaRecorder(micStream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size) micAudioChunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        clearTimeout(micTimer);
+        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+        const type = mediaRecorder.mimeType || 'audio/webm';
+        const blob = new Blob(micAudioChunks, { type: type });
+        micAudioChunks = [];
+        if (blob.size > MAX_SAMPLE_BYTES) {
+          document.getElementById('lcd-status').innerText = 'RECORDING TOO LARGE';
+          return;
+        }
+        try {
+          const buf = await blob.arrayBuffer();
+          await applyCustomSample(targetPad, 'Mic Rec ' + (targetPad + 1), type, buf, 'MIC RECORDED');
+        } catch (e) {
+          document.getElementById('lcd-status').innerText = 'COULD NOT DECODE RECORDING';
+        }
+      };
+      mediaRecorder.start();
+      updateMicButtonText();
+      document.getElementById('lcd-status').innerText = 'MIC RECORDING (MAX 30s)';
+      micTimer = setTimeout(stopMicRecording, MAX_MIC_SECONDS * 1000);
+    }
+
+    function stopMicRecording() {
+      if (mediaRecorder && isMicRecording) {
+        isMicRecording = false;
+        updateMicButtonText();
+        mediaRecorder.stop();
+      }
+    }
+
+    /* ===================================================================
+       OFFLINE RENDER & WAV EXPORT
+       =================================================================== */
+    function openExportModal() {
+      document.getElementById('export-modal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.add('hidden');
+      document.getElementById('export-status-box').classList.add('hidden');
+    }
+
+    function sanitizeFilename(name) {
+      const cleaned = String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '_').trim().slice(0, 80);
+      return cleaned || 'ComfyMusic_Pattern';
+    }
+
+    async function executeAudioExport() {
+      const numLoops = parseInt(document.getElementById('export-loops').value) || 4;
+      const filename = sanitizeFilename(document.getElementById('export-filename').value);
+      const statusBox = document.getElementById('export-status-box');
+      const progressBar = document.getElementById('export-progress-bar');
+      const statusText = document.getElementById('export-status-text');
+      const btn = document.getElementById('btn-start-export');
+      statusBox.classList.remove('hidden');
+      btn.disabled = true;
+      progressBar.style.width = '30%';
+      statusText.innerText = 'Rendering pattern offline...';
+      try {
+        const renderedBuffer = await renderOfflineAudio(numLoops);
+        progressBar.style.width = '80%';
+        statusText.innerText = 'Encoding WAV...';
+        const blob = encodeWav(renderedBuffer);
+        downloadBlob(blob, filename + '.wav');
+        progressBar.style.width = '100%';
+        statusText.innerText = 'Export complete: ' + filename + '.wav';
+        setTimeout(closeExportModal, 1400);
+      } catch (e) {
+        progressBar.style.width = '0%';
+        statusText.innerText = 'Export failed: ' + (e && e.message ? e.message : e);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderOfflineAudio(numLoops) {
+      const stepDuration = (60.0 / bpm) / 4;
+      const totalSteps = 16 * numLoops;
+      const totalDuration = totalSteps * stepDuration + 1.0;
+      const sampleRate = 44100;
+      const offlineCtx = new OfflineAudioContext(2, Math.ceil(sampleRate * totalDuration), sampleRate);
+      const master = offlineCtx.createGain();
+      master.gain.value = 0.8;
+      master.connect(offlineCtx.destination);
+      const anySolo = pads.some(pd => pd.solo);
+
+      for (let l = 0; l < numLoops; l++) {
+        for (let step = 0; step < 16; step++) {
+          const stepTime = (l * 16 + step) * stepDuration + swingDelay(step, stepDuration);
+          for (let p = 0; p < 16; p++) {
+            if (!sequence[p][step]) continue;
+            const pad = pads[p];
+            if (!pad || !pad.buffer || pad.mute) continue;
+            if (anySolo && !pad.solo) continue;
+
+            const source = offlineCtx.createBufferSource();
+            source.buffer = pad.reverse ? createReversedBufferOffline(pad.buffer, offlineCtx) : pad.buffer;
+            source.playbackRate.value = Math.pow(2, pad.pitch / 12);
+
+            const filter = offlineCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = pad.cutoff;
+
+            const gainNode = offlineCtx.createGain();
+            const attack = Math.max(0.001, pad.attack);
+            const decay = Math.max(0.01, pad.decay);
+            gainNode.gain.setValueAtTime(0, stepTime);
+            gainNode.gain.linearRampToValueAtTime(pad.volume, stepTime + attack);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, stepTime + attack + decay);
+
+            source.connect(filter);
+            if (offlineCtx.createStereoPanner) {
+              const panner = offlineCtx.createStereoPanner();
+              panner.pan.value = pad.pan;
+              filter.connect(panner);
+              panner.connect(gainNode);
+            } else {
+              filter.connect(gainNode);
+            }
+            gainNode.connect(master);
+
+            const bufDuration = pad.buffer.duration;
+            const duration = Math.max(0.01, (pad.trimEnd - pad.trimStart) * bufDuration);
+            const startTime = pad.reverse ? (1 - pad.trimEnd) * bufDuration : pad.trimStart * bufDuration;
+            source.start(stepTime, startTime, duration);
+          }
+        }
+      }
+      return offlineCtx.startRendering();
+    }
+
+    function createReversedBufferOffline(buffer, ctx) {
+      const rev = ctx.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const src = buffer.getChannelData(c);
+        const dest = rev.getChannelData(c);
+        for (let i = 0; i < buffer.length; i++) dest[i] = src[buffer.length - 1 - i];
+      }
+      return rev;
+    }
+
+    /* --- WAV ENCODER (16-bit Stereo PCM) --- */
+    function encodeWav(audioBuffer) {
+      const numChannels = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const left = audioBuffer.getChannelData(0);
+      const right = numChannels > 1 ? audioBuffer.getChannelData(1) : left;
+      const length = left.length;
+      const dataSize = length * numChannels * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (v, offset, str) => {
+        for (let i = 0; i < str.length; i++) v.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let peak = 0;
+      for (let i = 0; i < length; i++) {
+        peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
+      }
+      const scale = peak > 0.99 ? 0.99 / peak : 1;
+      let offset = 44;
+      for (let i = 0; i < length; i++) {
+        let sL = Math.max(-1, Math.min(1, left[i] * scale));
+        view.setInt16(offset, sL < 0 ? sL * 0x8000 : sL * 0x7FFF, true);
+        offset += 2;
+        if (numChannels > 1) {
+          let sR = Math.max(-1, Math.min(1, right[i] * scale));
+          view.setInt16(offset, sR < 0 ? sR * 0x8000 : sR * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    /* ===================================================================
+       KEYBOARD SHORTCUT LISTENERS & INITIALIZATION
+       =================================================================== */
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.code === 'Space' && document.activeElement.tagName === 'BUTTON') return;
+
+      const key = e.key.toLowerCase();
+      if (padKeyMap.hasOwnProperty(key)) {
+        const padIndex = padKeyMap[key];
+        selectPad(padIndex);
+        playPad(padIndex);
+        recordPadHitInSequence(padIndex);
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        if (isPlaying) pressStop();
+        else pressPlay();
+      }
+    });
+
+    /* ===================================================================
+       PERSISTENCE (IndexedDB)
+       =================================================================== */
+    const DB_NAME = 'comfymusic';
+    const DB_STORE = 'state';
+    const DB_KEY = 'main';
+    let saveReady = false;
+    let saveTimer = null;
+    let saveInFlight = false;
+    let saveQueued = false;
+
+    function setSaveStatus(text) {
+      const el = document.getElementById('save-status');
+      if (el) el.textContent = text;
+    }
+
+    function idbOpen() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error('IndexedDB is not available')); return; }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore(DB_STORE); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('Could not open local storage'));
+      });
+    }
+
+    async function idbPut(value) {
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(value, DB_KEY);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error || new Error('Save failed')); };
+        tx.onabort = () => { db.close(); reject(tx.error || new Error('Save aborted')); };
+      });
+    }
+
+    async function idbGet() {
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(DB_KEY);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); reject(req.error || new Error('Load failed')); };
+      });
+    }
+
+    function collectState() {
+      return {
+        version: 1,
+        bpm: bpm, swing: swing, quantize: quantize,
+        metronome: metronomeEnabled, lang: currentLang,
+        activePad: activePadIndex,
+        sequence: sequence.map(row => row.slice()),
+        pads: pads.map(pad => ({
+          name: pad.name, custom: !!pad.custom,
+          pitch: pad.pitch, volume: pad.volume, pan: pad.pan,
+          attack: pad.attack, decay: pad.decay, cutoff: pad.cutoff,
+          reverse: pad.reverse, mute: pad.mute, solo: pad.solo,
+          trimStart: pad.trimStart, trimEnd: pad.trimEnd
+        })),
+        samples: customSampleData
+      };
+    }
+
+    function scheduleSave() {
+      if (!saveReady) return;
+      setSaveStatus('Local save: saving...');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveStateNow, 250);
+    }
+
+    async function saveStateNow() {
+      if (saveInFlight) { saveQueued = true; return; }
+      saveInFlight = true;
+      try {
+        await idbPut(collectState());
+        setSaveStatus('Local save: saved in this browser');
+      } catch (e) {
+        setSaveStatus('Local save FAILED: ' + (e && e.message ? e.message : e) + ' (changes kept for this session only)');
+      } finally {
+        saveInFlight = false;
+        if (saveQueued) { saveQueued = false; scheduleSave(); }
+      }
+    }
+
+    function clampNum(v, min, max, fallback) {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+    }
+
+    async function restoreState() {
+      let saved = null;
+      try {
+        saved = await idbGet();
+      } catch (e) {
+        setSaveStatus('Local save unavailable: ' + (e && e.message ? e.message : e));
+        return;
+      }
+      if (!saved || typeof saved !== 'object') {
+        setSaveStatus('Local save: on (nothing saved yet)');
+        return;
+      }
+      bpm = clampNum(saved.bpm, 40, 240, 120);
+      swing = [50, 54, 58, 62, 66, 72].includes(saved.swing) ? saved.swing : 58;
+      quantize = ['off', '8', '16'].includes(saved.quantize) ? saved.quantize : '16';
+      metronomeEnabled = !!saved.metronome;
+      if (Array.isArray(saved.sequence)) {
+        for (let p = 0; p < 16; p++) {
+          if (Array.isArray(saved.sequence[p])) {
+            for (let step = 0; step < 16; step++) sequence[p][step] = !!saved.sequence[p][step];
+          }
+        }
+      }
+      const failedSamples = [];
+      if (Array.isArray(saved.pads)) {
+        for (let i = 0; i < 16 && i < saved.pads.length; i++) {
+          const sp = saved.pads[i] || {};
+          const pad = pads[i];
+          pad.pitch = clampNum(sp.pitch, -24, 24, 0);
+          pad.volume = clampNum(sp.volume, 0, 1, 1);
+          pad.pan = clampNum(sp.pan, -1, 1, 0);
+          pad.attack = clampNum(sp.attack, 0, 1, 0.005);
+          pad.decay = clampNum(sp.decay, 0.01, 10, pad.decay);
+          pad.cutoff = clampNum(sp.cutoff, 200, 20000, 20000);
+          pad.reverse = !!sp.reverse; pad.mute = !!sp.mute; pad.solo = !!sp.solo;
+          pad.trimStart = clampNum(sp.trimStart, 0, 0.999, 0);
+          pad.trimEnd = clampNum(sp.trimEnd, pad.trimStart + 0.001, 1, 1);
+          const sample = saved.samples && saved.samples[i];
+          if (sp.custom && sample && sample.data) {
+            try {
+              const data = sample.data instanceof ArrayBuffer ? sample.data : await new Blob([sample.data]).arrayBuffer();
+              pad.buffer = await bufferCtx.decodeAudioData(data.slice(0));
+              pad.name = cleanPadName(sample.name || sp.name);
+              pad.custom = true;
+              customSampleData[i] = { name: pad.name, type: sample.type || '', data: data };
+            } catch (e) {
+              failedSamples.push(i + 1);
+            }
+          } else if (typeof sp.name === 'string' && !sp.custom) {
+            pad.name = defaultPadNames[i];
+          }
+        }
+      }
+      activePadIndex = Math.min(15, Math.max(0, parseInt(saved.activePad) || 0));
+      if (saved.lang === 'jp' || saved.lang === 'en') currentLang = saved.lang;
+      setSaveStatus(failedSamples.length
+        ? 'Local save: restored, but sample on pad ' + failedSamples.join(', ') + ' could not be decoded'
+        : 'Local save: restored from this browser');
+    }
+
+    function syncControlsFromState() {
+      document.getElementById('input-bpm').value = bpm;
+      document.getElementById('lcd-bpm-val').innerText = bpm;
+      document.getElementById('select-swing').value = String(swing);
+      document.getElementById('select-quantize').value = quantize;
+      updateMetronomeButtonText();
+    }
+
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => e.preventDefault());
+    window.addEventListener('resize', () => drawWaveform());
+
+    // Small public handle, also used by automated checks.
+    window.ComfyMusic = {
+      version: '1.0',
+      get audioContext() { return audioCtx; },
+      get analyser() { return analyserNode; },
+      get pads() { return pads; },
+      get sequence() { return sequence; },
+      playPad: playPad,
+      pressPlay: pressPlay,
+      pressStop: pressStop
+    };
+
+    (async function init() {
+      generateDefaultKit();
+      await restoreState();
+      renderPadsGrid();
+      selectPad(activePadIndex);
+      syncControlsFromState();
+      setLanguage(currentLang);
+      saveReady = true;
+    })();
+  </script>
+
+<!-- comfy-update-check -->
+<script>
+(function () {
+  var CURRENT_VERSION = "1.0";
+  var REPO = "ComfyMusic";
+  var FALLBACK_URL = "https://github.com/TheComfyProject/ComfyMusic/releases/tag/v1.0";
+  function showBanner(text, url, subtle) {
+    if (document.getElementById("comfy-update-banner")) return;
+    var bar = document.createElement("div");
+    bar.id = "comfy-update-banner";
+    bar.setAttribute("role", "status");
+    bar.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:2147483647;display:flex;align-items:center;gap:10px;max-width:min(92vw,420px);padding:" + (subtle ? "7px 10px" : "11px 14px") + ";border-radius:14px;background:#ffffff;color:" + (subtle ? "#64748b" : "#1e293b") + ";border:1px solid #bfdbfe;box-shadow:0 10px 34px rgba(15,23,42,.18);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:500;font-size:" + (subtle ? "12px" : "13px") + ";line-height:1.45;";
+    var msg = document.createElement("span");
+    msg.textContent = text;
+    bar.appendChild(msg);
+    if (url) {
+      var link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "View release";
+      link.style.cssText = "color:#2563eb;font-weight:600;text-decoration:none;white-space:nowrap;";
+      bar.appendChild(link);
+    }
+    var close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "\u00d7";
+    close.setAttribute("aria-label", "Dismiss");
+    close.style.cssText = "appearance:none;border:0;background:transparent;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;opacity:.75;";
+    close.addEventListener("click", function () { bar.remove(); });
+    bar.appendChild(close);
+    document.body.appendChild(bar);
+  }
+  function check() {
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 5000) : null;
+    var opts = { cache: "no-store" };
+    if (controller) opts.signal = controller.signal;
+    fetch("https://raw.githubusercontent.com/TheComfyProject/" + REPO + "/main/version.json?t=" + Date.now(), opts)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (timer) clearTimeout(timer);
+        if (!data || typeof data.version !== "string" || !data.version) throw new Error("invalid version.json");
+        if (data.version !== CURRENT_VERSION) {
+          var url = (typeof data.url === "string" && data.url.indexOf("https://github.com/TheComfyProject/") === 0) ? data.url : FALLBACK_URL;
+          var label = /^[0-9]/.test(data.version) ? "v" + data.version : data.version;
+          showBanner("Update available (" + label + ")", url, false);
+        }
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        showBanner("Could not check for updates", null, true);
+      });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(check, 800); });
+  } else {
+    setTimeout(check, 800);
+  }
+})();
+</script>
+</body>
+</html>
