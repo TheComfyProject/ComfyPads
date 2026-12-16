@@ -14,6 +14,8 @@ No account, no install, and no server holding your music.
 
 ### **[TRY IT ONLINE](https://thecomfyproject.github.io/ComfyPads/) · [DOWNLOAD THE RELEASE](https://github.com/TheComfyProject/ComfyPads/releases/latest)**
 
+![ComfyPads](docs/screenshots/comfypads.png)
+
 
 </div>
 
